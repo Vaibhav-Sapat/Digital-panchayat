@@ -5,7 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: './',
+    base: process.env.NODE_ENV === 'production' ? '/Digital-panchayat/' : './',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
