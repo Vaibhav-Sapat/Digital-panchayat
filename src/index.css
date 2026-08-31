@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --primary: #1f5e4d;
+    --primary-container: #edf9f3;
+    --on-primary-container: #153d2d;
+    --surface: #fffdf9;
+    --surface-bright: #f9f3ea;
+    --surface-container-lowest: #ffffff;
+    --surface-container-low: #f7f3ee;
+    --surface-container: #e7e4df;
+    --surface-container-high: #dfe4db;
+    --surface-container-highest: #bbc8b9;
+    --on-surface: #1d2a22;
+    --on-surface-variant: #46564f;
+    --outline: #6c7d73;
+    --outline-variant: #e7ece6;
+    --secondary: #c9832a;
+    --secondary-container: #f7ead1;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at top left, rgba(30, 94, 77, 0.12), transparent 24%),
+      radial-gradient(circle at bottom right, rgba(201, 131, 42, 0.12), transparent 28%),
+      linear-gradient(180deg, #f9f6f0 0%, #f2f6f1 100%);
+    color: var(--on-surface);
+    font-family: Inter, "Segoe UI", sans-serif;
+  }
+}
+
+.app-shell {
+  position: relative;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(31, 94, 77, 0.08), transparent 18%),
+    radial-gradient(circle at 85% 8%, rgba(201, 131, 42, 0.08), transparent 20%),
+    linear-gradient(180deg, rgba(255,255,255,0.30), rgba(242,246,241,0.9));
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-certificate, #printable-certificate * {
+    visibility: visible;
+  }
+  #printable-certificate {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    box-shadow: none !important;
+    border: 2px solid #0f766e !important;
+  }
+}

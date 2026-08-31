@@ -1,0 +1,8 @@
+{
+  "name": "Gram Panchayat Digital Services Portal",
+  "description": "Official digital portal for Gram Panchayat civic services including birth & death certificate applications, real-time application tracking, announcements, and staff administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
