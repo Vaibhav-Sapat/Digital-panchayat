@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered citizen or staff/admin user profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "aadharNumber": { "type": "string" },
+        "role": { "type": "string", "enum": ["citizen", "staff", "admin"] },
+        "designation": { "type": "string" },
+        "village": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "provider": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "fullName", "email", "role"]
+    },
+    "ApplicationRecord": {
+      "title": "ApplicationRecord",
+      "description": "Civic certificate application",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "serviceType": { "type": "string", "enum": ["birth", "death", "grievance"] },
+        "title": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "applicantContact": { "type": "string" },
+        "village": { "type": "string" },
+        "submittedAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "status": { "type": "string" },
+        "certificateNumber": { "type": "string" },
+        "approvedBy": { "type": "string" },
+        "approvalDate": { "type": "string" }
+      },
+      "required": ["id", "serviceType", "title", "applicantName", "status"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Village bulletin and public announcements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "category": { "type": "string" },
+        "content": { "type": "string" },
+        "isImportant": { "type": "boolean" }
+      },
+      "required": ["id", "title", "date", "category"]
+    }
+  },
+  "firestore": {
+    "rules": {
+      "version": "2",
+      "match": {
+        "/databases/{database}/documents": {
+          "match /{document=**}": {
+            "allow read, write": "if true"
+          }
+        }
+      }
+    }
+  }
+}

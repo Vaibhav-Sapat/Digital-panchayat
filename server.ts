@@ -1,0 +1,314 @@
+import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { createServer as createViteServer } from 'vite';
+
+const app = express();
+const PORT = 3000;
+
+app.use(express.json());
+
+// In-memory backing store for server API fallback/synchronization
+let memoryApplications: any[] = [
+  {
+    id: 'GP-2023-492',
+    serviceType: 'birth',
+    title: 'Birth Certificate Application',
+    applicantName: 'Rajesh Kumar',
+    applicantContact: '+91 ******4321',
+    village: 'Pipliya Mandi',
+    submittedAt: 'October 12, 2023',
+    updatedAt: 'October 14, 2023',
+    status: 'processing',
+    timeline: [
+      {
+        id: '1',
+        title: 'Application Submitted',
+        timestamp: 'Oct 12, 2023 • 10:30 AM',
+        description: 'Application successfully received by the Gram Panchayat portal.',
+        status: 'completed'
+      },
+      {
+        id: '2',
+        title: 'Document Verification',
+        timestamp: 'Oct 14, 2023 • 02:15 PM',
+        description: 'Identity and supporting documents verified by the Secretary.',
+        status: 'completed'
+      },
+      {
+        id: '3',
+        title: 'Processing',
+        timestamp: 'Currently Active',
+        description: 'Application is under review by the Sarpanch for final approval.',
+        status: 'current'
+      },
+      {
+        id: '4',
+        title: 'Ready for Collection',
+        timestamp: 'Pending',
+        description: 'Certificate will be available for download or physical collection.',
+        status: 'pending'
+      }
+    ],
+    data: {
+      informantFirstName: 'Rajesh',
+      informantLastName: 'Kumar',
+      relationToChild: 'father',
+      mobileNumber: '9876544321',
+      childFirstName: 'Aarav',
+      childLastName: 'Kumar',
+      gender: 'male',
+      dateOfBirth: '2023-10-08',
+      placeOfBirth: 'hospital',
+      hospitalName: 'Community Health Centre, Pipliya',
+      villageName: 'Pipliya Mandi',
+      district: 'Mandsaur',
+      state: 'Madhya Pradesh',
+      fatherFullName: 'Rajesh Kumar',
+      fatherAadhar: 'XXXX-XXXX-4321',
+      motherFullName: 'Sunita Devi',
+      motherAadhar: 'XXXX-XXXX-8899',
+      permanentAddress: 'House 42, Ward No. 3, Pipliya Mandi'
+    },
+    certificateNumber: 'GP-BC-2023-00941'
+  },
+  {
+    id: 'GP-2024-108',
+    serviceType: 'death',
+    title: 'Death Certificate Application',
+    applicantName: 'Vikram Singh',
+    applicantContact: '+91 ******7890',
+    village: 'Pindwara',
+    submittedAt: 'January 15, 2024',
+    updatedAt: 'January 18, 2024',
+    status: 'approved',
+    timeline: [
+      {
+        id: '1',
+        title: 'Application Submitted',
+        timestamp: 'Jan 15, 2024 • 11:00 AM',
+        description: 'Application received online.',
+        status: 'completed'
+      },
+      {
+        id: '2',
+        title: 'Document Verification',
+        timestamp: 'Jan 16, 2024 • 03:30 PM',
+        description: 'Medical certificate and crematorium slip verified.',
+        status: 'completed'
+      },
+      {
+        id: '3',
+        title: 'Processing',
+        timestamp: 'Jan 17, 2024 • 04:00 PM',
+        description: 'Approved by Panchayat Secretary.',
+        status: 'completed'
+      },
+      {
+        id: '4',
+        title: 'Ready for Collection',
+        timestamp: 'Jan 18, 2024 • 09:30 AM',
+        description: 'Official digital certificate generated and available for download.',
+        status: 'completed'
+      }
+    ],
+    data: {
+      deceasedFirstName: 'Harish',
+      deceasedLastName: 'Singh',
+      gender: 'male',
+      dateOfBirth: '1952-04-12',
+      dateOfDeath: '2024-01-10',
+      placeOfDeath: 'residence',
+      hospitalOrAddress: 'Near Shiv Mandir, Main Road, Pindwara',
+      villageName: 'Pindwara',
+      district: 'Sirohi',
+      state: 'Rajasthan',
+      informantFullName: 'Vikram Singh',
+      relationToDeceased: 'Son',
+      informantMobile: '9876547890',
+      informantAadhar: 'XXXX-XXXX-7890',
+      informantAddress: 'Pindwara, Sirohi'
+    },
+    certificateNumber: 'GP-DC-2024-00108',
+    approvedBy: 'Sarpanch Ramesh Patel',
+    approvalDate: 'January 18, 2024'
+  }
+];
+
+let memoryAnnouncements: any[] = [
+  {
+    id: 'ann-1',
+    title: 'Gram Sabha Meeting Scheduled for next week.',
+    date: 'Oct 24, 2024',
+    category: 'meeting',
+    content: 'All village residents are cordially invited to attend the quarterly Gram Sabha meeting to discuss road repair works, water distribution, and agricultural subsidies.',
+    isImportant: true
+  },
+  {
+    id: 'ann-2',
+    title: 'New guidelines for housing scheme applications released.',
+    date: 'Oct 20, 2024',
+    category: 'scheme',
+    content: 'Eligible families under Pradhan Mantri Awas Yojana can submit their updated document proofs at the Gram Panchayat office before the end of the month.',
+    isImportant: false
+  },
+  {
+    id: 'ann-3',
+    title: 'Property tax payment deadline extended to Nov 30.',
+    date: 'Oct 15, 2024',
+    category: 'notice',
+    content: 'Citizens are notified that the last date for submitting local property and sanitation cess without penalty has been extended to November 30.',
+    isImportant: false
+  }
+];
+
+// --- Backend API Routes ---
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', service: 'Gram Panchayat Digital Portal', time: new Date().toISOString() });
+});
+
+// GET all applications
+app.get('/api/applications', (req, res) => {
+  res.json(memoryApplications);
+});
+
+// GET single application by ID
+app.get('/api/applications/:id', (req, res) => {
+  const reqId = req.params.id.trim().toUpperCase();
+  const appFound = memoryApplications.find(a => a.id.toUpperCase() === reqId);
+  if (!appFound) {
+    return res.status(404).json({ error: 'Application not found with Tracking ID: ' + reqId });
+  }
+  res.json(appFound);
+});
+
+// POST new application
+app.post('/api/applications', (req, res) => {
+  const newApp = req.body;
+  if (!newApp || !newApp.id) {
+    return res.status(400).json({ error: 'Invalid application payload' });
+  }
+  memoryApplications = [newApp, ...memoryApplications.filter(a => a.id !== newApp.id)];
+  res.status(201).json({ success: true, application: newApp });
+});
+
+// PATCH status of application
+app.patch('/api/applications/:id/status', (req, res) => {
+  const reqId = req.params.id.trim().toUpperCase();
+  const { status, note, officerName } = req.body;
+  const index = memoryApplications.findIndex(a => a.id.toUpperCase() === reqId);
+  if (index === -1) {
+    return res.status(404).json({ error: 'Application not found' });
+  }
+
+  const existing = memoryApplications[index];
+  const nowStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + 
+    ' • ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+  const updatedTimeline = existing.timeline.map(t => ({
+    ...t,
+    status: t.status === 'current' ? 'completed' : t.status
+  }));
+
+  let title = 'Status Update';
+  let desc = note || `Application status changed to ${status}`;
+  if (status === 'verification') {
+    title = 'Document Verification in Progress';
+    desc = note || 'Gram Panchayat staff are reviewing your submitted proofs.';
+  } else if (status === 'processing') {
+    title = 'Processing & Officer Review';
+    desc = note || 'Under review by Panchayat Secretary and Sarpanch.';
+  } else if (status === 'approved' || status === 'ready') {
+    title = 'Certificate Ready for Collection / Download';
+    desc = note || 'Official digitally signed certificate has been issued.';
+  } else if (status === 'rejected') {
+    title = 'Application Rejected / Resubmission Required';
+    desc = note || 'Discrepancy found during verification. Please see remarks.';
+  }
+
+  updatedTimeline.push({
+    id: String(Date.now()),
+    title,
+    timestamp: nowStr,
+    description: desc,
+    status: status === 'approved' || status === 'ready' ? 'completed' : 'current',
+    officerNote: note
+  });
+
+  const updatedApp = {
+    ...existing,
+    status,
+    updatedAt: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+    timeline: updatedTimeline,
+    ...(status === 'approved' && !existing.certificateNumber ? {
+      certificateNumber: `GP-${existing.serviceType === 'birth' ? 'BC' : 'DC'}-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`,
+      approvedBy: officerName || 'Sarpanch Ramesh Patel',
+      approvalDate: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+    } : {})
+  };
+
+  memoryApplications[index] = updatedApp;
+  res.json({ success: true, application: updatedApp });
+});
+
+// GET announcements
+app.get('/api/announcements', (req, res) => {
+  res.json(memoryAnnouncements);
+});
+
+// POST announcement
+app.post('/api/announcements', (req, res) => {
+  const newAnn = {
+    id: `ann-${Date.now()}`,
+    title: req.body.title || 'Official Notice',
+    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    category: req.body.category || 'notice',
+    content: req.body.content || '',
+    isImportant: Boolean(req.body.isImportant)
+  };
+  memoryAnnouncements = [newAnn, ...memoryAnnouncements];
+  res.status(201).json(newAnn);
+});
+
+// GET summary stats
+app.get('/api/stats', (req, res) => {
+  const total = memoryApplications.length;
+  const pending = memoryApplications.filter(a => a.status === 'submitted' || a.status === 'verification' || a.status === 'processing').length;
+  const approved = memoryApplications.filter(a => a.status === 'approved' || a.status === 'ready').length;
+  const rejected = memoryApplications.filter(a => a.status === 'rejected').length;
+  res.json({ total, pending, approved, rejected });
+});
+
+// POST grievance / help request
+app.post('/api/help-request', (req, res) => {
+  const { name, contact, subject, message } = req.body;
+  res.json({
+    success: true,
+    ticketId: `TKT-${Math.floor(100000 + Math.random() * 900000)}`,
+    message: 'Your query has been logged with the Gram Panchayat desk. Our representative will contact you shortly.'
+  });
+});
+
+// --- Vite Middleware Integration ---
+async function startServer() {
+  if (process.env.NODE_ENV !== 'production') {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.join(process.cwd(), 'dist');
+    app.use(express.static(distPath));
+    app.get('*', (req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Gram Panchayat Server running on port ${PORT}`);
+  });
+}
+
+startServer();
