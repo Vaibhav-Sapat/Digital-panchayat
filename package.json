@@ -9,7 +9,13 @@
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
+<<<<<<< HEAD
+    "lint": "tsc --noEmit",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist"
+=======
     "lint": "tsc --noEmit"
+>>>>>>> 73f457a80475af4a153598820cc5e6c588a44948
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -31,6 +37,10 @@
     "@types/node": "^22.14.0",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
+<<<<<<< HEAD
+    "gh-pages": "^6.3.0",
+=======
+>>>>>>> 73f457a80475af4a153598820cc5e6c588a44948
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",

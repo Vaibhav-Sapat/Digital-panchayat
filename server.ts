@@ -4,7 +4,11 @@ import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 
 const app = express();
+<<<<<<< HEAD
+const DEFAULT_PORT = Number(process.env.PORT || 3000);
+=======
 const PORT = 3000;
+>>>>>>> 73f457a80475af4a153598820cc5e6c588a44948
 
 app.use(express.json());
 
@@ -306,9 +310,28 @@ async function startServer() {
     });
   }
 
+<<<<<<< HEAD
+  const startListening = (port: number) => {
+    const server = app.listen(port, '0.0.0.0', () => {
+      console.log(`Gram Panchayat Server running on port ${port}`);
+    });
+
+    server.on('error', (error: NodeJS.ErrnoException) => {
+      if (error.code === 'EADDRINUSE') {
+        console.warn(`Port ${port} is already in use. Trying port ${port + 1}...`);
+        startListening(port + 1);
+        return;
+      }
+      throw error;
+    });
+  };
+
+  startListening(DEFAULT_PORT);
+=======
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Gram Panchayat Server running on port ${PORT}`);
   });
+>>>>>>> 73f457a80475af4a153598820cc5e6c588a44948
 }
 
 startServer();
