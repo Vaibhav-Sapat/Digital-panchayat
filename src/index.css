@@ -2,6 +2,7 @@
 
 @layer base {
   :root {
+<<<<<<< HEAD
     --primary: #1f5e4d;
     --primary-container: #edf9f3;
     --on-primary-container: #153d2d;
@@ -46,6 +47,25 @@
     radial-gradient(circle at 15% 10%, rgba(31, 94, 77, 0.08), transparent 18%),
     radial-gradient(circle at 85% 8%, rgba(201, 131, 42, 0.08), transparent 20%),
     linear-gradient(180deg, rgba(255,255,255,0.30), rgba(242,246,241,0.9));
+=======
+    --primary: #1e40af;
+    --primary-container: #eff6ff;
+    --on-primary-container: #1e3a8a;
+    --surface: #ffffff;
+    --surface-bright: #f8fafc;
+    --surface-container-lowest: #ffffff;
+    --surface-container-low: #f1f5f9;
+    --surface-container: #e2e8f0;
+    --surface-container-high: #cbd5e1;
+    --surface-container-highest: #94a3b8;
+    --on-surface: #0f172a;
+    --on-surface-variant: #334155;
+    --outline: #64748b;
+    --outline-variant: #cbd5e1;
+    --secondary: #475569;
+    --secondary-container: #e2e8f0;
+  }
+>>>>>>> 73f457a80475af4a153598820cc5e6c588a44948
 }
 
 .material-symbols-outlined {
@@ -77,6 +97,10 @@
     margin: 0;
     padding: 20px;
     box-shadow: none !important;
+<<<<<<< HEAD
     border: 2px solid #0f766e !important;
+=======
+    border: 2px solid #1e40af !important;
+>>>>>>> 73f457a80475af4a153598820cc5e6c588a44948
   }
 }

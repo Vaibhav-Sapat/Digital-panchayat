@@ -118,8 +118,13 @@ export default function App() {
   };
 
   return (
+<<<<<<< HEAD
     <div className="app-shell flex flex-col min-h-screen text-slate-900 font-sans selection:bg-emerald-200 selection:text-emerald-900">
       {/* 1. Premium government portal header */}
+=======
+    <div className="flex flex-col min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-blue-200 selection:text-blue-900">
+      {/* 1. Clean Blue & White Portal Header */}
+>>>>>>> 73f457a80475af4a153598820cc5e6c588a44948
       <Header
         currentView={currentView}
         onNavigate={handleNavigate}
